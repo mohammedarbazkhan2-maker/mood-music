@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Music Player</title>
+</head>
+<body>
+
+<h1>🎵 Music Player</h1>
+
+<button onclick="loadSongs()">Load Happy Songs</button>
+
+<h2 id="title"></h2>
+<p id="artist"></p>
+
+<audio id="player" controls></audio>
+
+<script>
+let songs = [];
+let index = 0;
+
+async function loadSongs() {
+    const res = await fetch('/api/search/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ mood: "happy" })
+    });
+
+    const data = await res.json();
+    songs = data.songs;
+
+    if (songs.length > 0) {
+        playSong(0);
+    } else {
+        alert("No songs found");
+    }
+}
+
+function playSong(i) {
+    const song = songs[i];
+
+    console.log(song); // DEBUG
+
+    document.getElementById("title").innerText = song.title;
+    document.getElementById("artist").innerText = song.artist;
+
+    const player = document.getElementById("player");
+    player.src = song.audio_url;
+
+    player.play();
+}
+</script>
+
+</body>
+</html>
